@@ -1,0 +1,39 @@
+<%- include("partials/layoutStart", { title: `Update ${folder.name} - Cloudbox`, folders, currentFolder, notice }) %>
+
+<section class="page-heading">
+    <div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="/viewFiles">My Files</a>
+            <span aria-hidden="true">/</span>
+            <a href="/folders/<%= folder.id %>"><%= folder.name %></a>
+            <span aria-hidden="true">/</span>
+            <a href="/folders/<%= folder.id %>/update" aria-current="page">Update</a>
+        </nav>
+        <h1>Update <%= folder.name %></h1>
+        <p>Select which files should belong to this folder.</p>
+    </div>
+</section>
+
+<section class="form-page">
+    <form action="/folders/<%= folder.id %>/update" method="POST" class="form-card">
+        <div class="checkbox-list">
+            <% files.forEach((file) => { %>
+                <label class="checkbox-row">
+                    <input
+                        type="checkbox"
+                        name="fileIds"
+                        value="<%= file.id %>"
+                        <%= file.folderId === folder.id ? "checked" : "" %>
+                    >
+                    <span><%= file.originalName %></span>
+                </label>
+            <% }) %>
+        </div>
+        <div class="form-actions">
+            <a class="button button-ghost" href="/folders/<%= folder.id %>">Cancel</a>
+            <button class="button button-primary" type="submit">Save Folder</button>
+        </div>
+    </form>
+</section>
+
+<%- include("partials/layoutEnd", { folders }) %>

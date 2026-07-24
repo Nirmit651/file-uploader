@@ -1,0 +1,23 @@
+<article class="folder-card drop-target" data-folder-id="<%= folder.id %>" data-drop-target>
+    <a class="folder-card-link" href="/folders/<%= folder.id %>">
+        <div class="folder-art" aria-hidden="true">
+            <span class="folder-tab"></span>
+            <span class="folder-body"></span>
+        </div>
+        <div>
+            <h3><%= folder.name %></h3>
+            <p><%= folder._count?.files || 0 %> files</p>
+        </div>
+    </a>
+
+    <div class="card-menu">
+        <button class="icon-button" type="button" data-menu-button aria-label="Folder actions for <%= folder.name %>">&#8942;</button>
+        <div class="menu-panel" data-menu-panel>
+            <a href="/folders/<%= folder.id %>">Open</a>
+            <button type="button" data-open-rename-folder data-folder-id="<%= folder.id %>" data-folder-name="<%= folder.name %>">Rename</button>
+            <form action="/folders/<%= folder.id %>/delete" method="POST" data-confirm="Delete this folder? Files inside it will be moved back to My Files.">
+                <button class="danger-text" type="submit">Delete</button>
+            </form>
+        </div>
+    </div>
+</article>

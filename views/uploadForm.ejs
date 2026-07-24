@@ -1,0 +1,40 @@
+<%- include("partials/layoutStart", { title: "Upload File - Cloudbox", folders, currentFolder, notice }) %>
+
+<section class="page-heading">
+    <div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="/viewFiles">My Files</a>
+            <span aria-hidden="true">/</span>
+            <a href="/uploadForm" aria-current="page">Upload</a>
+        </nav>
+        <h1>Upload File</h1>
+        <p>Choose one file up to 10 MB.</p>
+    </div>
+</section>
+
+<section class="form-page">
+    <form action="/files/upload" method="POST" enctype="multipart/form-data" class="form-card" data-upload-form novalidate>
+        <label class="field">
+            <span>Destination</span>
+            <select name="folderId">
+                <option value="" <%= !selectedFolderId ? "selected" : "" %>>My Files</option>
+                <% folders.forEach((folder) => { %>
+                    <option value="<%= folder.id %>" <%= String(folder.id) === String(selectedFolderId) ? "selected" : "" %>><%= folder.name %></option>
+                <% }) %>
+            </select>
+        </label>
+
+        <label class="upload-dropzone" tabindex="0">
+            <input type="file" name="uploadedFile" required data-file-input>
+            <span class="upload-dropzone-title" data-file-label>Choose a file or drop it here</span>
+            <span>Maximum file size is 10 MB.</span>
+        </label>
+
+        <div class="form-actions">
+            <a class="button button-ghost" href="/viewFiles">Cancel</a>
+            <button class="button button-primary" type="submit" data-upload-button>Upload</button>
+        </div>
+    </form>
+</section>
+
+<%- include("partials/layoutEnd", { folders }) %>

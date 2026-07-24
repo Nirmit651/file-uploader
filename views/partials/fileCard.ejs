@@ -1,0 +1,49 @@
+<article
+    class="file-card"
+    draggable="true"
+    data-file-card
+    data-file-id="<%= file.id %>"
+    data-file-name="<%= file.originalName.toLowerCase() %>"
+    data-current-folder-id="<%= file.folderId || "" %>"
+>
+    <a class="file-card-link" href="/files/<%= file.id %>" draggable="false">
+        <div class="file-preview file-kind-<%= fileKind(file) %>">
+            <% if (fileKind(file) === "image") { %>
+                <img src="/files/<%= file.id %>/preview" alt="" draggable="false">
+            <% } else { %>
+                <span aria-hidden="true"><%= fileExtension(file.originalName) %></span>
+            <% } %>
+        </div>
+        <div class="file-info">
+            <h3><%= file.originalName %></h3>
+            <p><%= fileExtension(file.originalName) %> &middot; <%= formatBytes(file.size) %></p>
+            <p>Uploaded <%= formatDate(file.createdAt) %></p>
+        </div>
+    </a>
+
+    <div class="card-menu">
+        <button class="icon-button" type="button" data-menu-button aria-label="File actions for <%= file.originalName %>">&#8942;</button>
+        <div class="menu-panel" data-menu-panel>
+            <a href="/files/<%= file.id %>">Open</a>
+            <a href="/files/<%= file.id %>/download">Download</a>
+            <button
+                type="button"
+                data-open-move-file
+                data-file-id="<%= file.id %>"
+                data-file-name="<%= file.originalName %>"
+                data-current-folder-id="<%= file.folderId || "" %>"
+            >
+                Move to
+            </button>
+            <% if (file.folderId) { %>
+                <form action="/files/<%= file.id %>/move" method="POST">
+                    <input type="hidden" name="folderId" value="">
+                    <button type="submit">Remove from folder</button>
+                </form>
+            <% } %>
+            <form action="/files/<%= file.id %>/delete" method="POST" data-confirm="Delete this file permanently?">
+                <button class="danger-text" type="submit">Delete</button>
+            </form>
+        </div>
+    </div>
+</article>

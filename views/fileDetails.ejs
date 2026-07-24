@@ -1,0 +1,84 @@
+<%- include("partials/layoutStart", { title: `${file.originalName} - Cloudbox`, folders, currentFolder, notice }) %>
+
+<section class="page-heading">
+    <div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="/viewFiles">My Files</a>
+            <% if (file.folder) { %>
+                <span aria-hidden="true">/</span>
+                <a href="/folders/<%= file.folder.id %>"><%= file.folder.name %></a>
+            <% } %>
+            <span aria-hidden="true">/</span>
+            <a href="/files/<%= file.id %>" aria-current="page"><%= file.originalName %></a>
+        </nav>
+        <h1><%= file.originalName %></h1>
+        <p><%= file.mimeType %></p>
+    </div>
+    <div class="page-actions">
+        <a class="button button-primary" href="/files/<%= file.id %>/download">Download</a>
+        <button
+            class="button button-secondary"
+            type="button"
+            data-open-move-file
+            data-file-id="<%= file.id %>"
+            data-file-name="<%= file.originalName %>"
+            data-current-folder-id="<%= file.folderId || "" %>"
+        >
+            Move
+        </button>
+        <form action="/files/<%= file.id %>/delete" method="POST" data-confirm="Delete this file permanently?">
+            <button class="button button-danger" type="submit">Delete</button>
+        </form>
+    </div>
+</section>
+
+<section class="file-detail-layout">
+    <div class="preview-panel">
+        <% if (fileKind(file) === "image") { %>
+            <img class="detail-preview-image" src="/files/<%= file.id %>/preview" alt="">
+        <% } else if (fileKind(file) === "pdf") { %>
+            <iframe class="detail-preview-frame" src="/files/<%= file.id %>/preview" title="Preview of <%= file.originalName %>"></iframe>
+        <% } else if (fileKind(file) === "audio") { %>
+            <audio controls src="/files/<%= file.id %>/preview"></audio>
+        <% } else if (fileKind(file) === "video") { %>
+            <video controls src="/files/<%= file.id %>/preview"></video>
+        <% } else { %>
+            <div class="unsupported-preview">
+                <div class="file-preview file-kind-<%= fileKind(file) %>">
+                    <span aria-hidden="true"><%= fileExtension(file.originalName) %></span>
+                </div>
+                <h2>No inline preview available</h2>
+                <p>Download the file to open it in a compatible app.</p>
+            </div>
+        <% } %>
+    </div>
+
+    <aside class="metadata-panel" aria-labelledby="details-title">
+        <h2 id="details-title">Details</h2>
+        <dl>
+            <div>
+                <dt>File name</dt>
+                <dd><%= file.originalName %></dd>
+            </div>
+            <div>
+                <dt>Type</dt>
+                <dd><%= file.mimeType %></dd>
+            </div>
+            <div>
+                <dt>Size</dt>
+                <dd><%= formatBytes(file.size) %></dd>
+            </div>
+            <div>
+                <dt>Uploaded</dt>
+                <dd><%= formatDate(file.createdAt) %></dd>
+            </div>
+            <div>
+                <dt>Location</dt>
+                <dd><%= file.folder ? file.folder.name : "My Files" %></dd>
+            </div>
+        </dl>
+        <a class="button button-ghost full-width" href="<%= file.folder ? `/folders/${file.folder.id}` : "/viewFiles" %>">Back</a>
+    </aside>
+</section>
+
+<%- include("partials/layoutEnd", { folders }) %>

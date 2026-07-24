@@ -1,0 +1,59 @@
+<aside class="sidebar" data-sidebar>
+    <div class="brand">
+        <a href="/viewFiles" class="brand-mark" aria-label="Cloudbox home">
+            <span class="brand-icon">C</span>
+            <span>Cloudbox</span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="File navigation">
+        <a
+            href="/viewFiles"
+            class="nav-item drop-target <%= !currentFolder ? "is-active" : "" %>"
+            data-folder-id=""
+            data-drop-target
+            <%= !currentFolder ? "aria-current=\"page\"" : "" %>
+        >
+            <span class="nav-icon" aria-hidden="true">H</span>
+            <span>My Files</span>
+        </a>
+
+        <a class="button button-primary sidebar-action" href="/uploadForm">
+            <span aria-hidden="true">+</span>
+            <span>Upload File</span>
+        </a>
+        <button class="button button-secondary sidebar-action" type="button" data-open-dialog="create-folder-dialog">
+            <span aria-hidden="true">+</span>
+            <span>New Folder</span>
+        </button>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Folders</div>
+            <% if (folders.length) { %>
+                <div class="folder-list">
+                    <% folders.forEach((folder) => { %>
+                        <a
+                            href="/folders/<%= folder.id %>"
+                            class="nav-item drop-target <%= currentFolder && currentFolder.id === folder.id ? "is-active" : "" %>"
+                            data-folder-id="<%= folder.id %>"
+                            data-drop-target
+                            <%= currentFolder && currentFolder.id === folder.id ? "aria-current=\"page\"" : "" %>
+                        >
+                            <span class="nav-icon" aria-hidden="true">F</span>
+                            <span class="truncate"><%= folder.name %></span>
+                        </a>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <p class="sidebar-empty">No folders yet.</p>
+            <% } %>
+        </div>
+    </nav>
+
+    <form action="/logout" method="POST" class="logout-form">
+        <button class="nav-item logout-button" type="submit">
+            <span class="nav-icon" aria-hidden="true">L</span>
+            <span>Log out</span>
+        </button>
+    </form>
+</aside>

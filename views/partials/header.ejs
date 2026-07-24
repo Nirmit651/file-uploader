@@ -1,0 +1,16 @@
+<header class="topbar">
+    <label class="search-box" for="file-search">
+        <span class="sr-only">Search visible files</span>
+        <input id="file-search" type="search" placeholder="Search files" autocomplete="off" data-file-search>
+        <button class="clear-search" type="button" data-clear-search aria-label="Clear search">x</button>
+    </label>
+
+    <div class="topbar-actions">
+        <% if (currentUser) { %>
+            <div class="user-chip" title="<%= currentUser.username %>">
+                <span class="user-avatar" aria-hidden="true"><%= currentUser.username.slice(0, 1).toUpperCase() %></span>
+                <span class="truncate"><%= currentUser.username %></span>
+            </div>
+        <% } %>
+    </div>
+</header>

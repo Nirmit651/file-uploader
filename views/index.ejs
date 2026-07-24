@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In - Cloudbox</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="auth-body">
+    <main class="auth-card">
+        <div class="auth-brand">
+            <span class="brand-icon">C</span>
+            <span>Cloudbox</span>
+        </div>
+        <h1>Log in</h1>
+        <p>Open your private cloud file manager.</p>
+
+        <form class="stack" action="/login" method="POST">
+            <label class="field" for="username">
+                <span>Username</span>
+                <input id="username" type="text" name="username" placeholder="Ex. Jane Doe" required>
+            </label>
+
+            <label class="field" for="password">
+                <span>Password</span>
+                <input id="password" type="password" name="password" placeholder="Ex. password123" required>
+            </label>
+
+            <button class="button button-primary full-width" type="submit">Log In</button>
+        </form>
+
+        <p class="auth-switch">Need an account? <a href="/signup">Sign up</a>.</p>
+    </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<section class="upload-panel" aria-labelledby="upload-panel-title">
+    <div>
+        <h2 id="upload-panel-title">Upload File</h2>
+        <p>Up to 10 MB. Uploaded files stay private to your account.</p>
+    </div>
+    <form action="/files/upload" method="POST" enctype="multipart/form-data" class="upload-form" data-upload-form novalidate>
+        <input type="hidden" name="folderId" value="<%= currentFolder ? currentFolder.id : "" %>">
+        <label class="upload-picker" tabindex="0">
+            <input type="file" name="uploadedFile" required data-file-input>
+            <span data-file-label>Choose file</span>
+        </label>
+        <button class="button button-primary" type="submit" data-upload-button>Upload</button>
+    </form>
+</section>

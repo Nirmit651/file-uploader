@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Cloudbox</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="auth-body">
+    <main class="auth-card">
+        <div class="auth-brand">
+            <span class="brand-icon">C</span>
+            <span>Cloudbox</span>
+        </div>
+        <h1>Create account</h1>
+        <p>Start organizing your files in a private workspace.</p>
+
+        <% if (typeof errors !== "undefined" && errors.length) { %>
+            <div class="notice notice-error" role="alert">
+                <% errors.forEach((error) => { %>
+                    <div><%= error.msg %></div>
+                <% }) %>
+            </div>
+        <% } %>
+
+        <form class="stack" action="/signup" method="POST">
+            <label class="field" for="username">
+                <span>Username</span>
+                <input id="username" type="text" name="username" value="<%= typeof user !== "undefined" ? user.username : "" %>" required>
+            </label>
+
+            <label class="field" for="password">
+                <span>Password</span>
+                <input id="password" type="password" name="password" required>
+            </label>
+
+            <label class="field" for="confirmPassword">
+                <span>Confirm password</span>
+                <input id="confirmPassword" type="password" name="confirmPassword" required>
+            </label>
+
+            <button class="button button-primary full-width" type="submit">Sign Up</button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="/login">Log in</a>.</p>
+    </main>
+</body>
+</html>

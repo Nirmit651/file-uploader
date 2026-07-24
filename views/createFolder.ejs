@@ -1,0 +1,28 @@
+<%- include("partials/layoutStart", { title: "New Folder - Cloudbox", folders, currentFolder, notice }) %>
+
+<section class="page-heading">
+    <div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="/viewFiles">My Files</a>
+            <span aria-hidden="true">/</span>
+            <a href="/createFolder" aria-current="page">New Folder</a>
+        </nav>
+        <h1>New Folder</h1>
+        <p>Create a place for related files.</p>
+    </div>
+</section>
+
+<section class="form-page">
+    <form action="/createFolder" method="POST" class="form-card">
+        <label class="field">
+            <span>Folder name</span>
+            <input id="name" name="name" maxlength="80" required autofocus>
+        </label>
+        <div class="form-actions">
+            <a class="button button-ghost" href="/viewFiles">Cancel</a>
+            <button class="button button-primary" type="submit">Create Folder</button>
+        </div>
+    </form>
+</section>
+
+<%- include("partials/layoutEnd", { folders }) %>

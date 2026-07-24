@@ -1,0 +1,62 @@
+<%- include("partials/layoutStart", { title: `${folder.name} - Cloudbox`, folders, currentFolder, notice }) %>
+
+<section class="page-heading">
+    <div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="/viewFiles">My Files</a>
+            <span aria-hidden="true">/</span>
+            <a href="/folders/<%= folder.id %>" aria-current="page"><%= folder.name %></a>
+        </nav>
+        <h1><%= folder.name %></h1>
+        <p><%= files.length %> files in this folder.</p>
+    </div>
+    <div class="page-actions">
+        <button
+            class="button button-ghost"
+            type="button"
+            data-open-rename-folder
+            data-folder-id="<%= folder.id %>"
+            data-folder-name="<%= folder.name %>"
+        >
+            Rename
+        </button>
+        <form action="/folders/<%= folder.id %>/delete" method="POST" data-confirm="Delete this folder? Files inside it will be moved back to My Files.">
+            <button class="button button-danger" type="submit">Delete</button>
+        </form>
+    </div>
+</section>
+
+<%- include("partials/uploadPanel", { currentFolder: folder }) %>
+
+<section class="browser-section" aria-labelledby="files-title">
+    <div class="section-heading">
+        <h2 id="files-title">Files</h2>
+        <span><%= files.length %> total</span>
+    </div>
+    <% if (files.length) { %>
+        <div class="file-grid" data-file-grid>
+            <% files.forEach((file) => { %>
+                <%- include("partials/fileCard", { file }) %>
+            <% }) %>
+        </div>
+        <div class="search-empty" data-search-empty hidden>
+            <%- include("partials/emptyState", {
+                icon: "?",
+                title: "No matching files",
+                message: "Try a different filename search.",
+                actionText: "",
+                actionHref: ""
+            }) %>
+        </div>
+    <% } else { %>
+        <%- include("partials/emptyState", {
+            icon: "--",
+            title: "This folder is empty",
+            message: "Upload files here or drag files onto this folder from My Files.",
+            actionText: "",
+            actionHref: ""
+        }) %>
+    <% } %>
+</section>
+
+<%- include("partials/layoutEnd", { folders }) %>
