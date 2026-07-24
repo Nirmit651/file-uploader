@@ -1,35 +1,122 @@
 import prisma from "../config/prisma.js";
+import fs from "node:fs";
+import fsp from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { Readable } from "node:stream";
+import { fileURLToPath } from "node:url";
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { s3Client, storageBucket } from "../config/supabaseStorage.js";
 import { moveUserFile, parseNullableFolderId, parsePositiveInteger } from "../services/fileMoveService.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const appRoot = path.resolve(__dirname, "..");
+const uploadsRoot = path.join(appRoot, "uploads");
 
 function createObjectKey(userId, originalName) {
     const extension = path.extname(originalName);
     return `users/${userId}/${crypto.randomUUID()}${extension}`;
 }
 
-async function sendObjectBody(body, res) {
+function resolveLocalUploadPath(filePath) {
+    if (!filePath) {
+        return null;
+    }
+
+    const resolvedPath = path.resolve(path.isAbsolute(filePath) ? filePath : path.join(appRoot, filePath));
+    const relativeToUploads = path.relative(uploadsRoot, resolvedPath);
+
+    if (relativeToUploads.startsWith("..") || path.isAbsolute(relativeToUploads)) {
+        return null;
+    }
+
+    return resolvedPath;
+}
+
+async function getLocalUploadPath(file) {
+    const candidates = [
+        file.path,
+        file.storedName,
+        file.path ? path.join("uploads", file.path) : null,
+        file.storedName ? path.join("uploads", file.storedName) : null,
+    ];
+
+    for (const candidate of candidates) {
+        const resolvedPath = resolveLocalUploadPath(candidate);
+
+        if (!resolvedPath) {
+            continue;
+        }
+
+        try {
+            const stats = await fsp.stat(resolvedPath);
+
+            if (stats.isFile()) {
+                return { path: resolvedPath, size: stats.size };
+            }
+        } catch {
+            // Continue to the next candidate or Supabase Storage.
+        }
+    }
+
+    return null;
+}
+
+async function objectBodyToBuffer(body) {
     if (!body) {
-        return res.status(404).send("File not found");
-    }
-
-    if (typeof body.pipe === "function") {
-        return body.pipe(res);
-    }
-
-    if (typeof body.transformToWebStream === "function") {
-        return Readable.fromWeb(body.transformToWebStream()).pipe(res);
+        return null;
     }
 
     if (typeof body.transformToByteArray === "function") {
         const bytes = await body.transformToByteArray();
-        return res.end(Buffer.from(bytes));
+        return Buffer.from(bytes);
     }
 
-    return res.end(body);
+    if (Buffer.isBuffer(body)) {
+        return body;
+    }
+
+    if (typeof body === "string" || body instanceof Uint8Array) {
+        return Buffer.from(body);
+    }
+
+    const chunks = [];
+
+    for await (const chunk of body) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+
+    return Buffer.concat(chunks);
+}
+
+async function sendFileContent(file, res, disposition) {
+    const localUpload = await getLocalUploadPath(file);
+
+    res.type(file.mimeType);
+
+    if (disposition === "attachment") {
+        res.attachment(file.originalName);
+    } else {
+        res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(file.originalName)}"`);
+    }
+
+    if (localUpload) {
+        res.setHeader("Content-Length", localUpload.size);
+        return fs.createReadStream(localUpload.path).pipe(res);
+    }
+
+    const object = await s3Client.send(new GetObjectCommand({
+        Bucket: storageBucket,
+        Key: file.path,
+    }));
+    const buffer = await objectBodyToBuffer(object.Body);
+
+    if (!buffer) {
+        return res.status(404).send("File not found");
+    }
+
+    res.setHeader("Content-Length", buffer.length);
+    return res.end(buffer);
 }
 
 export async function uploadFile(req, res, next) {
@@ -192,19 +279,7 @@ export async function downloadFile(req, res, next) {
             return res.status(404).send("File not found.");
         }
 
-        const object = await s3Client.send(new GetObjectCommand({
-            Bucket: storageBucket,
-            Key: file.path,
-        }));
-
-        res.attachment(file.originalName);
-        res.type(file.mimeType);
-
-        if (object.ContentLength) {
-            res.setHeader("Content-Length", object.ContentLength);
-        }
-
-        return sendObjectBody(object.Body, res);
+        return sendFileContent(file, res, "attachment");
     } catch (error) {
         if (error.name === "NoSuchKey" || error.$metadata?.httpStatusCode === 404) {
             return res.status(404).send("File not found");
@@ -233,19 +308,7 @@ export async function previewFile(req, res, next) {
             return res.status(404).send("File not found.");
         }
 
-        const object = await s3Client.send(new GetObjectCommand({
-            Bucket: storageBucket,
-            Key: file.path,
-        }));
-
-        res.type(file.mimeType);
-        res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(file.originalName)}"`);
-
-        if (object.ContentLength) {
-            res.setHeader("Content-Length", object.ContentLength);
-        }
-
-        return sendObjectBody(object.Body, res);
+        return sendFileContent(file, res, "inline");
     } catch (error) {
         if (error.name === "NoSuchKey" || error.$metadata?.httpStatusCode === 404) {
             return res.status(404).send("File not found");
